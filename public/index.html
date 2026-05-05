@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Book Inventory</title>
+</head>
+<body>
+
+<h2>Add Book</h2>
+<form id="bookForm">
+  <input type="text" placeholder="Title" id="title" required>
+  <input type="text" placeholder="ISBN" id="isbn" required>
+  <input type="text" placeholder="Author" id="author">
+  <input type="number" placeholder="Price" id="price">
+  <button type="submit">Add</button>
+</form>
+
+<h2>Books List</h2>
+<ul id="bookList"></ul>
+
+<script>
+const API = "http://localhost:5000/api/books";
+
+// Fetch books
+async function loadBooks() {
+  const res = await fetch(API);
+  const data = await res.json();
+
+  const list = document.getElementById("bookList");
+  list.innerHTML = "";
+
+  data.forEach(book => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      ${book.title} - ₹${book.price}
+      <button onclick="deleteBook('${book._id}')">Delete</button>
+    `;
+    list.appendChild(li);
+  });
+}
+
+// Add book
+document.getElementById("bookForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const book = {
+    title: title.value,
+    isbn: isbn.value,
+    author: author.value,
+    price: price.value
+  };
+
+  await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(book)
+  });
+
+  loadBooks();
+});
+
+// Delete book
+async function deleteBook(id) {
+  await fetch(API + "/" + id, { method: "DELETE" });
+  loadBooks();
+}
+
+loadBooks();
+</script>
+
+</body>
+</html>
